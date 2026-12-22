@@ -19,4 +19,12 @@ public interface EmployeeService {
 
 	@WebMethod
 	List<Employee> listEmployees();
+
+	/**
+	 * Adds a new employee. Id and name are trimmed; both are required and the id
+	 * must not already be in use.
+	 */
+	@WebMethod
+	Employee addEmployee(@WebParam(name = "id") String id, @WebParam(name = "name") String name)
+			throws InvalidEmployeeException;
 }

@@ -10,8 +10,10 @@ It runs on the JDK's built-in HTTP server, so no application server is needed.
 |---|---|---|
 | `getEmployeeById` | `id` | The employee, or an `EmployeeNotFoundException` SOAP fault if the id is unknown or blank |
 | `listEmployees` | none | All employees, sorted by id |
+| `addEmployee` | `id`, `name` | The new employee (fields trimmed), or an `InvalidEmployeeException` SOAP fault if either is blank or the id is already taken |
 
-The service starts with three sample employees held in memory.
+The service starts with three sample employees held in memory. Employees added
+with `addEmployee` are kept until the server stops.
 
 ## Requirements
 
@@ -59,6 +61,7 @@ src/main/java/com/fantaye/employeemanagement/
   domain/Employee.java             data returned to clients
   service/EmployeeService.java     SOAP contract (@WebService interface)
   service/EmployeeServiceImpl.java in-memory implementation
+  service/*Exception.java          SOAP faults
 src/test/java/...                  unit and end-to-end tests
 ```
 

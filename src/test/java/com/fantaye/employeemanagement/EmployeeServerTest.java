@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 
 import com.fantaye.employeemanagement.service.EmployeeNotFoundException;
 import com.fantaye.employeemanagement.service.EmployeeService;
+import com.fantaye.employeemanagement.service.InvalidEmployeeException;
 
 import jakarta.xml.ws.Endpoint;
 import jakarta.xml.ws.Service;
@@ -55,13 +56,15 @@ class EmployeeServerTest {
 		assertEquals(200, response.statusCode());
 		assertTrue(response.body().contains("getEmployeeById"));
 		assertTrue(response.body().contains("listEmployees"));
+		assertTrue(response.body().contains("addEmployee"));
 	}
 
 	@Test
 	void soapClientCanCallService() throws Exception {
 		EmployeeService client = client();
 		assertEquals("Abrham Fantaye", client.getEmployeeById("1").getName());
-		assertEquals(3, client.listEmployees().size());
+		// another test may add an employee first, so only check the sample data is there
+		assertTrue(client.listEmployees().size() >= 3);
 	}
 
 	@Test
@@ -70,6 +73,17 @@ class EmployeeServerTest {
 		EmployeeNotFoundException e = assertThrows(EmployeeNotFoundException.class,
 				() -> client.getEmployeeById("99"));
 		assertTrue(e.getMessage().contains("99"));
+	}
+
+	@Test
+	void soapClientCanAddEmployee() throws Exception {
+		EmployeeService client = client();
+		assertEquals("Hana Girma", client.addEmployee("100", "Hana Girma").getName());
+		assertEquals("Hana Girma", client.getEmployeeById("100").getName());
+
+		InvalidEmployeeException e = assertThrows(InvalidEmployeeException.class,
+				() -> client.addEmployee("100", "Duplicate"));
+		assertTrue(e.getMessage().contains("already exists"));
 	}
 
 	@Test
