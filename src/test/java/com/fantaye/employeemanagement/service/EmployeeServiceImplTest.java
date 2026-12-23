@@ -46,4 +46,34 @@ class EmployeeServiceImplTest {
 		assertEquals(3, defaults.listEmployees().size());
 		assertEquals("Abrham Fantaye", defaults.getEmployeeById("1").getName());
 	}
+
+	@Test
+	void addsNewEmployeeWithTrimmedFields() throws Exception {
+		Employee added = service.addEmployee(" 3 ", "  Daniel ");
+
+		assertEquals(new Employee("3", "Daniel"), added);
+		assertEquals(added, service.getEmployeeById("3"));
+		assertEquals(3, service.listEmployees().size());
+	}
+
+	@Test
+	void rejectsDuplicateIdAndKeepsOriginal() throws Exception {
+		InvalidEmployeeException e = assertThrows(InvalidEmployeeException.class,
+				() -> service.addEmployee("1", "Someone Else"));
+		assertEquals("An employee with id 1 already exists", e.getMessage());
+		assertEquals("Abrham", service.getEmployeeById("1").getName());
+	}
+
+	@Test
+	void rejectsMissingIdOrName() {
+		assertEquals("Employee id is required", assertThrows(InvalidEmployeeException.class,
+				() -> service.addEmployee(" ", "Name")).getMessage());
+		assertEquals("Employee id is required", assertThrows(InvalidEmployeeException.class,
+				() -> service.addEmployee(null, "Name")).getMessage());
+		assertEquals("Employee name is required", assertThrows(InvalidEmployeeException.class,
+				() -> service.addEmployee("5", "")).getMessage());
+		assertEquals("Employee name is required", assertThrows(InvalidEmployeeException.class,
+				() -> service.addEmployee("5", null)).getMessage());
+		assertEquals(2, service.listEmployees().size());
+	}
 }

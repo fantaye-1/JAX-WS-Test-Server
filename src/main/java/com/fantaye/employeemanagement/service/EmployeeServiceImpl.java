@@ -47,6 +47,21 @@ public class EmployeeServiceImpl implements EmployeeService {
 	}
 
 	@Override
+	public Employee addEmployee(String id, String name) throws InvalidEmployeeException {
+		if (id == null || id.isBlank()) {
+			throw new InvalidEmployeeException("Employee id is required");
+		}
+		if (name == null || name.isBlank()) {
+			throw new InvalidEmployeeException("Employee name is required");
+		}
+		Employee employee = new Employee(id.trim(), name.trim());
+		if (employees.putIfAbsent(employee.getId(), employee) != null) {
+			throw new InvalidEmployeeException("An employee with id " + employee.getId() + " already exists");
+		}
+		return employee;
+	}
+
+	@Override
 	public List<Employee> listEmployees() {
 		List<Employee> result = new ArrayList<>(employees.values());
 		result.sort((a, b) -> a.getId().compareTo(b.getId()));
