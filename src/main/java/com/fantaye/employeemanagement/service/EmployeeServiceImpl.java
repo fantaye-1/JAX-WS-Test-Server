@@ -62,6 +62,18 @@ public class EmployeeServiceImpl implements EmployeeService {
 	}
 
 	@Override
+	public Employee deleteEmployee(String id) throws EmployeeNotFoundException {
+		if (id == null || id.isBlank()) {
+			throw new EmployeeNotFoundException("Employee id is required");
+		}
+		Employee removed = employees.remove(id.trim());
+		if (removed == null) {
+			throw new EmployeeNotFoundException("No employee with id " + id);
+		}
+		return removed;
+	}
+
+	@Override
 	public List<Employee> listEmployees() {
 		List<Employee> result = new ArrayList<>(employees.values());
 		result.sort((a, b) -> a.getId().compareTo(b.getId()));

@@ -11,9 +11,10 @@ It runs on the JDK's built-in HTTP server, so no application server is needed.
 | `getEmployeeById` | `id` | The employee, or an `EmployeeNotFoundException` SOAP fault if the id is unknown or blank |
 | `listEmployees` | none | All employees, sorted by id |
 | `addEmployee` | `id`, `name` | The new employee (fields trimmed), or an `InvalidEmployeeException` SOAP fault if either is blank or the id is already taken |
+| `deleteEmployee` | `id` | The removed employee, or an `EmployeeNotFoundException` SOAP fault if the id is unknown or blank |
 
-The service starts with three sample employees held in memory. Employees added
-with `addEmployee` are kept until the server stops.
+The service starts with three sample employees held in memory. Changes made with
+`addEmployee` and `deleteEmployee` are kept until the server stops.
 
 ## Requirements
 

@@ -8,7 +8,7 @@ import jakarta.jws.WebMethod;
 import jakarta.jws.WebParam;
 import jakarta.jws.WebService;
 
-/** SOAP contract for looking up employees. */
+/** SOAP contract for looking up, adding and removing employees. */
 @WebService(name = "EmployeeService", targetNamespace = EmployeeService.NAMESPACE)
 public interface EmployeeService {
 
@@ -27,4 +27,10 @@ public interface EmployeeService {
 	@WebMethod
 	Employee addEmployee(@WebParam(name = "id") String id, @WebParam(name = "name") String name)
 			throws InvalidEmployeeException;
+
+	/**
+	 * Removes the employee with this id (trimmed) and returns the removed record.
+	 */
+	@WebMethod
+	Employee deleteEmployee(@WebParam(name = "id") String id) throws EmployeeNotFoundException;
 }

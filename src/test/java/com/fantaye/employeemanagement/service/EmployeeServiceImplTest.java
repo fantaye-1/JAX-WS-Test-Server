@@ -76,4 +76,30 @@ class EmployeeServiceImplTest {
 				() -> service.addEmployee("5", null)).getMessage());
 		assertEquals(2, service.listEmployees().size());
 	}
+
+	@Test
+	void deletesEmployeeAndReturnsIt() throws Exception {
+		assertEquals(new Employee("2", "Sara"), service.deleteEmployee(" 2 "));
+
+		assertEquals(List.of(new Employee("1", "Abrham")), service.listEmployees());
+		assertThrows(EmployeeNotFoundException.class, () -> service.getEmployeeById("2"));
+	}
+
+	@Test
+	void deletingUnknownOrBlankIdThrowsAndChangesNothing() {
+		assertEquals("No employee with id 99", assertThrows(EmployeeNotFoundException.class,
+				() -> service.deleteEmployee("99")).getMessage());
+		assertEquals("Employee id is required", assertThrows(EmployeeNotFoundException.class,
+				() -> service.deleteEmployee(" ")).getMessage());
+		assertEquals("Employee id is required", assertThrows(EmployeeNotFoundException.class,
+				() -> service.deleteEmployee(null)).getMessage());
+		assertEquals(2, service.listEmployees().size());
+	}
+
+	@Test
+	void deletedIdCanBeAddedAgain() throws Exception {
+		service.deleteEmployee("1");
+
+		assertEquals(new Employee("1", "New Hire"), service.addEmployee("1", "New Hire"));
+	}
 }

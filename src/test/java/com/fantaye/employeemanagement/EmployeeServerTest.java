@@ -57,6 +57,7 @@ class EmployeeServerTest {
 		assertTrue(response.body().contains("getEmployeeById"));
 		assertTrue(response.body().contains("listEmployees"));
 		assertTrue(response.body().contains("addEmployee"));
+		assertTrue(response.body().contains("deleteEmployee"));
 	}
 
 	@Test
@@ -84,6 +85,16 @@ class EmployeeServerTest {
 		InvalidEmployeeException e = assertThrows(InvalidEmployeeException.class,
 				() -> client.addEmployee("100", "Duplicate"));
 		assertTrue(e.getMessage().contains("already exists"));
+	}
+
+	@Test
+	void soapClientCanDeleteEmployee() throws Exception {
+		EmployeeService client = client();
+		client.addEmployee("200", "Temp Worker");
+
+		assertEquals("Temp Worker", client.deleteEmployee("200").getName());
+		assertThrows(EmployeeNotFoundException.class, () -> client.getEmployeeById("200"));
+		assertThrows(EmployeeNotFoundException.class, () -> client.deleteEmployee("200"));
 	}
 
 	@Test
