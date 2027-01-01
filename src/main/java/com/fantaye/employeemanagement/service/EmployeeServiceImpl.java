@@ -62,6 +62,25 @@ public class EmployeeServiceImpl implements EmployeeService {
 	}
 
 	@Override
+	public Employee updateEmployee(String id, String name)
+			throws EmployeeNotFoundException, InvalidEmployeeException {
+		if (id == null || id.isBlank()) {
+			throw new EmployeeNotFoundException("Employee id is required");
+		}
+		if (name == null || name.isBlank()) {
+			throw new InvalidEmployeeException("Employee name is required");
+		}
+		String key = id.trim();
+		// Store a new object rather than changing the old one, so a record already
+		// handed to a caller never changes underneath it.
+		Employee updated = employees.computeIfPresent(key, (k, old) -> new Employee(k, name.trim()));
+		if (updated == null) {
+			throw new EmployeeNotFoundException("No employee with id " + id);
+		}
+		return updated;
+	}
+
+	@Override
 	public Employee deleteEmployee(String id) throws EmployeeNotFoundException {
 		if (id == null || id.isBlank()) {
 			throw new EmployeeNotFoundException("Employee id is required");

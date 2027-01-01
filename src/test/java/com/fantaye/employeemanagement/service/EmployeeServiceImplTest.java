@@ -102,4 +102,43 @@ class EmployeeServiceImplTest {
 
 		assertEquals(new Employee("1", "New Hire"), service.addEmployee("1", "New Hire"));
 	}
+
+	@Test
+	void updatesNameWithTrimmedFields() throws Exception {
+		Employee updated = service.updateEmployee(" 2 ", "  Sara Kebede ");
+
+		assertEquals(new Employee("2", "Sara Kebede"), updated);
+		assertEquals(updated, service.getEmployeeById("2"));
+		assertEquals(2, service.listEmployees().size());
+	}
+
+	@Test
+	void updateDoesNotChangeRecordAlreadyReturned() throws Exception {
+		Employee before = service.getEmployeeById("1");
+
+		service.updateEmployee("1", "Abrham F.");
+
+		assertEquals("Abrham", before.getName());
+		assertEquals("Abrham F.", service.getEmployeeById("1").getName());
+	}
+
+	@Test
+	void updatingUnknownOrBlankIdThrowsAndAddsNothing() {
+		assertEquals("No employee with id 99", assertThrows(EmployeeNotFoundException.class,
+				() -> service.updateEmployee("99", "Nobody")).getMessage());
+		assertEquals("Employee id is required", assertThrows(EmployeeNotFoundException.class,
+				() -> service.updateEmployee(" ", "Nobody")).getMessage());
+		assertEquals("Employee id is required", assertThrows(EmployeeNotFoundException.class,
+				() -> service.updateEmployee(null, "Nobody")).getMessage());
+		assertEquals(2, service.listEmployees().size());
+	}
+
+	@Test
+	void updatingWithBlankNameThrowsAndKeepsOriginal() throws Exception {
+		assertEquals("Employee name is required", assertThrows(InvalidEmployeeException.class,
+				() -> service.updateEmployee("1", " ")).getMessage());
+		assertEquals("Employee name is required", assertThrows(InvalidEmployeeException.class,
+				() -> service.updateEmployee("1", null)).getMessage());
+		assertEquals("Abrham", service.getEmployeeById("1").getName());
+	}
 }
