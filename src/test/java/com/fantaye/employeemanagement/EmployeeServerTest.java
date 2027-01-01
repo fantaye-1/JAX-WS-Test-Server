@@ -58,6 +58,7 @@ class EmployeeServerTest {
 		assertTrue(response.body().contains("listEmployees"));
 		assertTrue(response.body().contains("addEmployee"));
 		assertTrue(response.body().contains("deleteEmployee"));
+		assertTrue(response.body().contains("updateEmployee"));
 	}
 
 	@Test
@@ -95,6 +96,19 @@ class EmployeeServerTest {
 		assertEquals("Temp Worker", client.deleteEmployee("200").getName());
 		assertThrows(EmployeeNotFoundException.class, () -> client.getEmployeeById("200"));
 		assertThrows(EmployeeNotFoundException.class, () -> client.deleteEmployee("200"));
+	}
+
+	@Test
+	void soapClientCanUpdateEmployee() throws Exception {
+		EmployeeService client = client();
+		client.addEmployee("300", "Old Name");
+
+		assertEquals("New Name", client.updateEmployee("300", "New Name").getName());
+		assertEquals("New Name", client.getEmployeeById("300").getName());
+		assertThrows(EmployeeNotFoundException.class, () -> client.updateEmployee("301", "Nobody"));
+		InvalidEmployeeException e = assertThrows(InvalidEmployeeException.class,
+				() -> client.updateEmployee("300", " "));
+		assertTrue(e.getMessage().contains("name is required"));
 	}
 
 	@Test
